@@ -734,7 +734,7 @@ body.mbs-drop .app{outline:3px dashed var(--accent);outline-offset:-8px;border-r
 <script>
 const COLORS=['#7A2E3A','#2F5D50','#3D5A80','#A07C2C','#5B3F6B','#2A7F84','#8A4B2A','#4B5563'];
 /* version shown to people (major.minor.patch) + build number bumped on every file release; the build also names the sw.js cache */
-const APP_VERSION='1.13.2',APP_BUILD_NO=125,APP_DEV='Jessy Jun',APP_BUILD='웹앱';
+const APP_VERSION='1.13.3',APP_BUILD_NO=126,APP_DEV='Jessy Jun',APP_BUILD='웹앱';
 const STATUS={want:'읽고 싶은',reading:'읽는 중',done:'다 읽음',unread:'안 읽음'};
 const FORMAT={paper:'종이북',ebook:'이북',audio:'오디오북',app:'앱북'};
 const CAT_RENAME={Blinkist:'BookSummary'};
@@ -1315,11 +1315,16 @@ function patchKeep(live,fresh,keep){if(live===keep)return true;const la=[...live
   const fk=[...fresh.childNodes],i=fk.indexOf(fa);[...live.childNodes].forEach(n=>{if(n!==la)n.remove()});
   fk.slice(0,i).forEach(n=>live.insertBefore(n,la));fk.slice(i+1).forEach(n=>live.appendChild(n));
   return la===keep||patchKeep(la,fa,keep)}
+/* keep where each horizontal row (reading cards, recently added, shelves, trays) was scrolled to, so tapping +10 or another button
+   inside a row does not jump the row back to its first card (1.13.3) */
+function hsKey(el){const s=el.closest('section.cat[data-cat]'),h=el.previousElementSibling;return el.className+'|'+(s?s.dataset.cat:'')+'|'+(h&&h.classList.contains('cath')?h.querySelector('h2')?.textContent:'')}
+function hsSave(v){const m={};v.querySelectorAll('.cont,.tray,.wood').forEach(el=>{if(el.scrollLeft)m[hsKey(el)]=el.scrollLeft});return m}
+function hsRestore(v,m){v.querySelectorAll('.cont,.tray,.wood').forEach(el=>{const x=m[hsKey(el)];if(x)el.scrollLeft=x})}
 function renderMain(){lastPer=shelfPer();
   const v=$('#view');
   let html=tr(S.view==='shelf'?vShelf():S.view==='quotes'?vQuotes():S.view==='goal'?vGoal():vSettings());
-  v.dataset.view=S.view;const ks=document.activeElement;if(html!==lastMain&&ks&&ks.matches&&ks.matches('input.search')&&v.contains(ks)){const cx={};v.querySelectorAll('.chips[aria-label]').forEach(c=>cx[c.getAttribute('aria-label')]=c.scrollLeft);const t=document.createElement('div');t.innerHTML=html;if(patchKeep(v,t,ks)){lastMain=html;html=null;v.querySelectorAll('.chips[aria-label]').forEach(c=>{const x=cx[c.getAttribute('aria-label')];if(x)c.scrollLeft=x})}}
-  if(html!==null&&html!==lastMain){lastMain=html;const cx={};v.querySelectorAll('.chips[aria-label]').forEach(c=>cx[c.getAttribute('aria-label')]=c.scrollLeft);v.innerHTML=html;v.querySelectorAll('.chips[aria-label]').forEach(c=>{const x=cx[c.getAttribute('aria-label')];if(x)c.scrollLeft=x});const q=v.querySelector('.qotd blockquote'),qm=v.querySelector('.qotd .qmore');if(q&&qm&&(S.qexp||q.scrollHeight>q.clientHeight+4))qm.style.display='block'}
+  v.dataset.view=S.view;const ks=document.activeElement;if(html!==lastMain&&ks&&ks.matches&&ks.matches('input.search')&&v.contains(ks)){const cx={};v.querySelectorAll('.chips[aria-label]').forEach(c=>cx[c.getAttribute('aria-label')]=c.scrollLeft);const t=document.createElement('div');t.innerHTML=html;const hs=hsSave(v);if(patchKeep(v,t,ks)){hsRestore(v,hs);lastMain=html;html=null;v.querySelectorAll('.chips[aria-label]').forEach(c=>{const x=cx[c.getAttribute('aria-label')];if(x)c.scrollLeft=x})}}
+  if(html!==null&&html!==lastMain){lastMain=html;const hs=hsSave(v);const cx={};v.querySelectorAll('.chips[aria-label]').forEach(c=>cx[c.getAttribute('aria-label')]=c.scrollLeft);v.innerHTML=html;hsRestore(v,hs);v.querySelectorAll('.chips[aria-label]').forEach(c=>{const x=cx[c.getAttribute('aria-label')];if(x)c.scrollLeft=x});const q=v.querySelector('.qotd blockquote'),qm=v.querySelector('.qotd .qmore');if(q&&qm&&(S.qexp||q.scrollHeight>q.clientHeight+4))qm.style.display='block'}
   $('#appbar').innerHTML=tr(appbarHTML());
   const TABS={shelf:'서재',quotes:'문구',goal:'목표'};
   document.querySelectorAll('.tabs button').forEach(b=>{b.setAttribute('aria-current',b.dataset.tab===S.view?'page':'false');b.lastChild.textContent=trText(TABS[b.dataset.tab]);b.setAttribute('aria-label',trText(TABS[b.dataset.tab]));b.title=trText(TABS[b.dataset.tab])});

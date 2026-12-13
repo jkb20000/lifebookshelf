@@ -1,12 +1,12 @@
 {
-  "version": "1.13.2",
-  "build": 125,
+  "version": "1.13.3",
+  "build": 126,
   "notes": {
     "ko": [
-      "iPhone과 iPad에서 위아래로 스크롤할 때 아래쪽 메뉴가 화면 중간으로 따라 올라오던 문제를 고쳤어요."
+      "'읽는 중' 카드에서 +10쪽이나 +10%를 누르면 줄이 첫 번째 책으로 되돌아가던 문제를 고쳤어요. 최근 추가, 선반, Wishlist 줄도 누른 자리에 그대로 머물러요."
     ],
     "en": [
-      "Fixed the bottom menu drifting up the screen while scrolling on iPhone and iPad."
+      "Tapping +10 on a Reading card no longer jumps the row back to the first book. Recently added, shelves and the Wishlist also keep their scroll position."
     ]
   }
 }
